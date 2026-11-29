@@ -1,40 +1,33 @@
 import { useParams } from 'react-router-dom';
-<<<<<<< HEAD
 import { useState } from 'react';
-=======
-import { useState, useEffect } from 'react';
 import { getSession } from '../services/session.js';
->>>>>>> 3469067d3acac1c7d1c3c9f1db93edc9b0bd27f6
 
 export default function PerfilPage() {
   const { id } = useParams();
   const [mostrarHistorial, setMostrarHistorial] = useState(false);
-  const [usuario, setUsuario] = useState(null);
 
-  useEffect(() => {
-    const session = getSession();
-    
-    // Si el usuario logueado es el mismo que estamos viendo, mostramos sus datos
-    // Si no, mostramos un mock por defecto
-    if (session && session.user) {
-      setUsuario({
-        nombre: session.user.name || "Usuario Registrado",
-        email: session.user.email || "Sin email",
-        rol: session.user.rol || "Socio", // Si el login no guarda el rol, ponemos "Socio"
-        membresia: "Activa"
-      });
-    } else {
-      // Si no hay sesión, mostramos datos de prueba
-      setUsuario({
-        nombre: "Jeremías Atala",
-        email: "jeremias@gmail.com",
-        rol: "Administrador",
-        membresia: "Activa"
-      });
-    }
-  }, [id]);
+  const usuarioSesion = getSession()?.user;
+  const rolSesion = usuarioSesion?.role ?? usuarioSesion?.rol;
 
-  if (!usuario) return <p>Cargando perfil...</p>;
+  // Si hay sesión mostramos los datos del usuario; si no, un mock por defecto.
+  const usuario = usuarioSesion
+    ? {
+        nombre: usuarioSesion.name || 'Usuario Registrado',
+        email: usuarioSesion.email || 'Sin email',
+        rol:
+          rolSesion === 'admin'
+            ? 'Administrador'
+            : rolSesion === 'user'
+              ? 'Socio'
+              : (rolSesion ?? 'Socio'),
+        membresia: 'Activa',
+      }
+    : {
+        nombre: 'Jeremías Atala',
+        email: 'jeremias@gmail.com',
+        rol: 'Administrador',
+        membresia: 'Activa',
+      };
 
   // Mock del historial de clases
   const historialMock = [
