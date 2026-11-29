@@ -10,7 +10,7 @@ import MembresiaFormPage from './pages/MembresiaFormPage.jsx';
 import MembresiaPage from './pages/MembresiaPage.jsx';
 
 import RolesPage from './pages/RolesPage.jsx';
-
+import ReportesPage from './pages/ReportesPage.jsx';
 
 import MenuPage from './pages/MenuPage.jsx';
 import PerfilPage from './pages/PerfilPage.jsx';
@@ -46,6 +46,7 @@ export default function App() {
         <Route path="/membresias/:id" element={<MembresiaFormPage />} />
         <Route path="/perfil" element={<ProfileRedirect />} />
         <Route path="/usuarios/:id" element={<PerfilPage />} />
+        <Route path="/reportes" element={<ReportesPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />

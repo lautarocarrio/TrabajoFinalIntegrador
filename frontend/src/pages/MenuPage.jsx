@@ -30,6 +30,12 @@ export default function MenuPage() {
       icon: '◉',
       description: userId ? `Usuario #${userId}` : 'Iniciá sesión',
     },
+    {
+      label: 'Reportes',
+      to: '/reportes',
+      icon: '◫',
+      description: 'Estadísticas del sistema',
+    },
   ];
 
   return (
