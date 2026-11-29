@@ -24,3 +24,12 @@ export const clearSession = () => {
 };
 
 export const getCurrentUserId = () => getSession()?.user?.id ?? null;
+
+/** Rol normalizado de la sesión simulada (admin / user). */
+export const getCurrentRole = () => {
+  const user = getSession()?.user;
+  return String(user?.role ?? user?.rol ?? '').toLowerCase();
+};
+
+/** Socio = cualquier usuario autenticado que no sea administrador. */
+export const isSocio = () => ['user', 'socio'].includes(getCurrentRole());

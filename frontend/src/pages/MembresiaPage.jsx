@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { estadosValidos } from '../mocks/membresias.mock.js';
 import { membresiasService } from '../services/membresiasService.js';
+import { getSession, isSocio } from '../services/session.js';
 
 const filtrosIniciales = {
   page: 1,
@@ -17,6 +18,29 @@ const filtrosIniciales = {
 
 const listaVacia = { items: [], page: 1, limit: 10, total: 0, totalPages: 1 };
 
+const formatearFecha = (valor) => {
+  if (!valor) return '-';
+  const [anio, mes, dia] = String(valor).split('-');
+  if (!anio || !mes || !dia) return String(valor);
+  return `${dia}/${mes}/${anio}`;
+};
+
+const textoVencimiento = (fechaFin) => {
+  if (!fechaFin) return 'Sin fecha';
+  const [anio, mes, dia] = String(fechaFin).split('-').map(Number);
+  if (!anio || !mes || !dia) return 'Sin fecha';
+
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const fin = new Date(anio, mes - 1, dia);
+  const dias = Math.round((fin.getTime() - hoy.getTime()) / 86400000);
+
+  if (dias > 1) return `Quedan ${dias} días`;
+  if (dias === 1) return 'Queda 1 día';
+  if (dias === 0) return 'Vence hoy';
+  return `Venció hace ${Math.abs(dias)} días`;
+};
+
 export default function MembresiaPage() {
   const navigate = useNavigate();
   const [filtros, setFiltros] = useState(filtrosIniciales);
@@ -25,9 +49,14 @@ export default function MembresiaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const userId = getSession()?.user?.id;
+  const esSocio = isSocio();
+
   const { page, limit, estado, usuario_id, fechaDesde, fechaHasta, sortBy, order } = filtros;
 
   useEffect(() => {
+    if (esSocio) return undefined;
+
     let activo = true;
 
     membresiasService
@@ -40,13 +69,23 @@ export default function MembresiaPage() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [esSocio]);
 
   useEffect(() => {
     let activo = true;
 
+    if (esSocio && !userId) {
+      return () => {
+        activo = false;
+      };
+    }
+
+    const params = esSocio
+      ? { page: 1, limit: 50, usuario_id: userId, sortBy: 'fecha_inicio', order: 'desc' }
+      : { page, limit, estado, usuario_id, fechaDesde, fechaHasta, sortBy, order };
+
     membresiasService
-      .list({ page, limit, estado, usuario_id, fechaDesde, fechaHasta, sortBy, order })
+      .list(params)
       .then((response) => {
         if (!activo) return;
         if (!response.ok) {
@@ -65,7 +104,7 @@ export default function MembresiaPage() {
     return () => {
       activo = false;
     };
-  }, [page, limit, estado, usuario_id, fechaDesde, fechaHasta, sortBy, order]);
+  }, [esSocio, userId, page, limit, estado, usuario_id, fechaDesde, fechaHasta, sortBy, order]);
 
   const handleChange = ({ target: { name, value } }) => {
     setFiltros((actuales) => ({ ...actuales, [name]: value, page: 1 }));
@@ -78,6 +117,73 @@ export default function MembresiaPage() {
     setLoading(true);
     setError(null);
   };
+
+  // El socio solo ve el estado de una membresía: prioriza la activa y, si no
+  // existe, muestra la más reciente.
+  const misMembresias = esSocio
+    ? lista.items.filter((item) => Number(item.usuario_id) === Number(userId))
+    : [];
+  const miMembresia =
+    misMembresias.find((item) => item.estado === 'activa') ??
+    [...misMembresias].sort(
+      (a, b) =>
+        String(b.fecha_inicio).localeCompare(String(a.fecha_inicio)) ||
+        Number(b.id_membresia) - Number(a.id_membresia),
+    )[0];
+
+  if (esSocio) {
+    return (
+      <section className="list-page">
+        <header className="list-header">
+          <div>
+            <h2 className="form-title">Mi membresía</h2>
+            <p className="form-subtitle">Estado actual de tu membresía en Bahía Gym.</p>
+          </div>
+          <div className="header-actions">
+            <Link className="button button--small button--outline" to="/menu">
+              Volver al menú
+            </Link>
+          </div>
+        </header>
+
+        <Message type="error" payload={error} />
+
+        {!userId ? (
+          <p className="loading">Iniciá sesión para ver el estado de tu membresía.</p>
+        ) : loading ? (
+          <p className="loading">Cargando tu membresía…</p>
+        ) : (
+          <div className="membership-status">
+            <div className="membership-status__head">
+              <span className="membership-status__label">Estado de tu membresía</span>
+              {miMembresia ? (
+                <span className={`badge badge--${miMembresia.estado}`}>{miMembresia.estado}</span>
+              ) : (
+                <span className="badge badge--neutro">Sin membresía</span>
+              )}
+            </div>
+
+            {miMembresia && (
+              <dl className="membership-status__details">
+                <div>
+                  <dt>Inicio</dt>
+                  <dd>{formatearFecha(miMembresia.fecha_inicio)}</dd>
+                </div>
+                <div>
+                  <dt>Vencimiento</dt>
+                  <dd>{formatearFecha(miMembresia.fecha_fin)}</dd>
+                </div>
+                <div>
+                  <dt>Plazo</dt>
+                  <dd>{textoVencimiento(miMembresia.fecha_fin)}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="list-page">
