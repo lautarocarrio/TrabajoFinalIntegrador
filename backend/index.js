@@ -5,8 +5,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-import rolesRoutes from './routes/roles.routes.js';
+
 import usuariosRoutes from './src/modules/usuarios/usuarios.routes.js';
+import rolesRoutes from './src/modules/roles/roles.routes.js';
 
 app.use('/api/v1/roles', rolesRoutes);
 app.use('/api/v1/usuarios', usuariosRoutes);

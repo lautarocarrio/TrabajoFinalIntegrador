@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import ClasesPage from './pages/ClasesPage.jsx';
+import ClaseFormPage from './pages/ClaseFormPage.jsx';
+import ReservaFormPage from './pages/ReservaFormPage.jsx';
+import ReservasPage from './pages/ReservasPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MembresiaFormPage from './pages/MembresiaFormPage.jsx';
 import MembresiaPage from './pages/MembresiaPage.jsx';
@@ -33,6 +36,11 @@ export default function App() {
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/clases" element={<ClasesPage />} />
         <Route path="/roles" element={<RolesPage />} />
+        <Route path="/clases/nuevo" element={<ClaseFormPage />} />
+        <Route path="/clases/:id" element={<ClaseFormPage />} />
+        <Route path="/reservas" element={<ReservasPage />} />
+        <Route path="/reservas/nuevo" element={<ReservaFormPage />} />
+        <Route path="/reservas/:id" element={<ReservaFormPage />} />
         <Route path="/membresias" element={<MembresiaPage />} />
         <Route path="/membresias/nuevo" element={<MembresiaFormPage />} />
         <Route path="/membresias/:id" element={<MembresiaFormPage />} />
