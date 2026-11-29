@@ -95,7 +95,9 @@ export default function LoginPage() {
       </p>
 
       <div className="hint">
-        <strong>Usuario de prueba:</strong> demo@test.com / 123456
+        <strong>Admin de prueba:</strong> demo@test.com / 123456
+        <br />
+        <strong>Usuario de prueba:</strong> socio@test.com / 123456
       </div>
     </>
   );

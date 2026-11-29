@@ -1,4 +1,4 @@
-import { reservasIniciales, usuariosMock } from '../mocks/reservas.mock.js';
+import { estadosReservaMock, reservasIniciales, usuariosMock } from '../mocks/reservas.mock.js';
 import { clasesIniciales } from '../mocks/clases.mock.js';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
@@ -56,6 +56,9 @@ const validar = (payload = {}, parcial = false) => {
   }
   if (fecha_reserva && !/^\d{4}-\d{2}-\d{2}$/.test(String(fecha_reserva))) {
     errores.push('fecha_reserva debe tener formato YYYY-MM-DD.');
+  }
+  if (estado && !estadosReservaMock.includes(estado)) {
+    errores.push(`estado debe ser uno de: ${estadosReservaMock.join(', ')}.`);
   }
 
   return errores;

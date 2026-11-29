@@ -10,6 +10,13 @@ export const mockUsers = [
     password: '123456',
     role: 'admin',
   },
+  {
+    id: 2,
+    name: 'Socio Demo',
+    email: 'socio@test.com',
+    password: '123456',
+    role: 'user',
+  },
 ];
 
 export const toPublicUser = ({ id, name, email, role }) => ({ id, name, email, role });

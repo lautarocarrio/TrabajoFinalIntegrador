@@ -1,5 +1,3 @@
-import { clasesIniciales } from './clases.mock.js';
-
 export const estadosReservaMock = ['confirmada', 'cancelada', 'pendiente'];
 
 export const usuariosMock = [

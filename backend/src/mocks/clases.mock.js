@@ -37,7 +37,7 @@ export const eliminarClase = (id) => {
 };
 
 export const validarClase = (payload = {}, parcial = false) => {
-  const { nombre, descripcion, duracion_minutos, active } = payload;
+  const { nombre, duracion_minutos, active } = payload;
   const errores = [];
   const obligatorio = !parcial;
 

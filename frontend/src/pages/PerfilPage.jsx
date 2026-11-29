@@ -1,9 +1,8 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useState } from 'react';
 
 export default function PerfilPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [mostrarHistorial, setMostrarHistorial] = useState(false);
 
   // Mock de los datos del usuario y su historial

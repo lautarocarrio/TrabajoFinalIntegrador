@@ -35,6 +35,7 @@ a {
 }
 
 .auth-layout {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -42,6 +43,12 @@ a {
   justify-content: center;
   gap: 24px;
   padding: 32px 16px;
+}
+
+.auth-topbar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
 }
 
 .auth-card {
@@ -274,6 +281,43 @@ a {
 .app-header__link:hover {
   color: var(--text);
   text-decoration: underline;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-button:hover {
+  background: var(--bg);
+  border-color: var(--text);
+}
+
+.icon-button:focus-visible {
+  outline: 3px solid rgb(28 28 31 / 20%);
+  outline-offset: 2px;
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .app-main {
@@ -538,6 +582,10 @@ a {
 }
 
 @media (max-width: 520px) {
+  .app-header__brand span:last-child {
+    display: none;
+  }
+
   .list-header,
   .pagination {
     flex-direction: column;

@@ -12,15 +12,24 @@ const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const initialAccount = {
-  id: 1,
-  name: 'Usuario Demo',
-  email: 'demo@test.com',
-  password: '123456',
-  role: 'admin',
-};
+const initialAccounts = [
+  {
+    id: 1,
+    name: 'Usuario Demo',
+    email: 'demo@test.com',
+    password: '123456',
+    role: 'admin',
+  },
+  {
+    id: 2,
+    name: 'Socio Demo',
+    email: 'socio@test.com',
+    password: '123456',
+    role: 'user',
+  },
+];
 
-let mockAccounts = [initialAccount];
+let mockAccounts = [...initialAccounts];
 
 const toPublicUser = ({ id, name, email, role }) => ({ id, name, email, role });
 
