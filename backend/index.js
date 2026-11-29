@@ -5,7 +5,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-import rolesRoutes from './routes/roles.routes.js';
+import rolesRoutes from './src/modules/roles/roles.routes.js';
 app.use('/api/v1/roles', rolesRoutes);
 
 const PORT = process.env.PORT || 3000;
