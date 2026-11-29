@@ -535,6 +535,61 @@ a {
   color: #b54708;
 }
 
+.badge--neutro {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.membership-status {
+  max-width: 420px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.membership-status__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.membership-status__label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.membership-status .badge {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.membership-status__details {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.membership-status__details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.membership-status__details dt {
+  color: var(--muted);
+}
+
+.membership-status__details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 .pagination {
   display: flex;
   align-items: center;
