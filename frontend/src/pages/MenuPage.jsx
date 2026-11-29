@@ -13,6 +13,12 @@ export default function MenuPage() {
       description: 'Gestión de clases',
     },
     {
+      label: 'Reservas',
+      to: '/reservas',
+      icon: '▣',
+      description: 'Gestión de reservas',
+    },
+    {
       label: 'Membresía',
       to: '/membresias',
       icon: '◆',
