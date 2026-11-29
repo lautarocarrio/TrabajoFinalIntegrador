@@ -8,6 +8,10 @@ import ReservasPage from './pages/ReservasPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MembresiaFormPage from './pages/MembresiaFormPage.jsx';
 import MembresiaPage from './pages/MembresiaPage.jsx';
+
+import RolesPage from './pages/RolesPage.jsx';
+
+
 import MenuPage from './pages/MenuPage.jsx';
 import PerfilPage from './pages/PerfilPage.jsx';
 import RecoverPasswordPage from './pages/RecoverPasswordPage.jsx';
@@ -31,6 +35,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/clases" element={<ClasesPage />} />
+        <Route path="/roles" element={<RolesPage />} />
         <Route path="/clases/nuevo" element={<ClaseFormPage />} />
         <Route path="/clases/:id" element={<ClaseFormPage />} />
         <Route path="/reservas" element={<ReservasPage />} />
