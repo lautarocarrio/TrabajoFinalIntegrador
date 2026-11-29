@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { clasesService } from '../services/clasesService.js';
+import { getSession } from '../services/session.js';
 
 const filtrosIniciales = {
   page: 1,
@@ -16,6 +17,8 @@ const listaVacia = { items: [], page: 1, limit: 10, total: 0, totalPages: 1 };
 
 export default function ClasesPage() {
   const navigate = useNavigate();
+  const isAdmin = getSession()?.user?.role === 'admin';
+
   const [filtros, setFiltros] = useState(filtrosIniciales);
   const [lista, setLista] = useState(listaVacia);
   const [loading, setLoading] = useState(true);
@@ -65,15 +68,21 @@ export default function ClasesPage() {
       <header className="list-header">
         <div>
           <h2 className="form-title">Clases</h2>
-          <p className="form-subtitle">Listado de clases del gimnasio con filtros y búsqueda.</p>
+          <p className="form-subtitle">
+            {isAdmin
+              ? 'Administración de clases del gimnasio con filtros y búsqueda.'
+              : 'Consultá las clases disponibles en el gimnasio.'}
+          </p>
         </div>
         <div className="header-actions">
           <Link className="button button--small button--outline" to="/menu">
             Volver al menú
           </Link>
-          <Link className="button button--small" to="/clases/nuevo">
-            Nueva clase
-          </Link>
+          {isAdmin && (
+            <Link className="button button--small" to="/clases/nuevo">
+              Nueva clase
+            </Link>
+          )}
         </div>
       </header>
 
@@ -137,15 +146,15 @@ export default function ClasesPage() {
               <th>Descripción</th>
               <th>Duración (min)</th>
               <th>Estado</th>
-              <th></th>
+              {isAdmin && <th></th>}
             </tr>
           </thead>
           <tbody>
             {lista.items.map((item) => (
               <tr
                 key={item.id_clase}
-                className="data-row"
-                onClick={() => navigate(`/clases/${item.id_clase}`)}
+                className={isAdmin ? 'data-row' : undefined}
+                onClick={isAdmin ? () => navigate(`/clases/${item.id_clase}`) : undefined}
               >
                 <td>{item.id_clase}</td>
                 <td>{item.nombre}</td>
@@ -156,19 +165,21 @@ export default function ClasesPage() {
                     {item.active ? 'Activa' : 'Inactiva'}
                   </span>
                 </td>
-                <td>
-                  <Link
-                    to={`/clases/${item.id_clase}`}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    Ver
-                  </Link>
-                </td>
+                {isAdmin && (
+                  <td>
+                    <Link
+                      to={`/clases/${item.id_clase}`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      Ver
+                    </Link>
+                  </td>
+                )}
               </tr>
             ))}
             {lista.items.length === 0 && !loading && (
               <tr>
-                <td colSpan="6" className="table-empty">
+                <td colSpan={isAdmin ? '6' : '5'} className="table-empty">
                   No hay clases para los filtros seleccionados.
                 </td>
               </tr>

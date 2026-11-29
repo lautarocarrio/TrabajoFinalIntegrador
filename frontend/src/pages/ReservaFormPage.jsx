@@ -3,20 +3,24 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { estadosReservaMock } from '../mocks/reservas.mock.js';
 import { reservasService } from '../services/reservasService.js';
-
-const formularioVacio = {
-  usuario_id: '',
-  clase_id: '',
-  fecha_reserva: '',
-  estado: 'confirmada',
-};
+import { getSession } from '../services/session.js';
 
 export default function ReservaFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const esNuevo = !id;
 
-  const [form, setForm] = useState(formularioVacio);
+  const session = getSession();
+  const currentUserId = session?.user?.id ?? '';
+  const isAdmin = session?.user?.role === 'admin';
+
+  const [form, setForm] = useState({
+    usuario_id: isAdmin ? '' : String(currentUserId),
+    clase_id: '',
+    fecha_reserva: '',
+    estado: 'confirmada',
+  });
+
   const [usuarios, setUsuarios] = useState([]);
   const [clases, setClases] = useState([]);
   const [error, setError] = useState(null);
@@ -28,12 +32,14 @@ export default function ReservaFormPage() {
   useEffect(() => {
     let activo = true;
 
-    reservasService
-      .getUsuarios()
-      .then((response) => {
-        if (activo && response.ok) setUsuarios(response.body.data);
-      })
-      .catch(() => {});
+    if (isAdmin) {
+      reservasService
+        .getUsuarios()
+        .then((response) => {
+          if (activo && response.ok) setUsuarios(response.body.data);
+        })
+        .catch(() => {});
+    }
 
     reservasService
       .getClases()
@@ -62,6 +68,13 @@ export default function ReservaFormPage() {
         }
 
         const { usuario_id, clase_id, fecha_reserva, estado } = response.body.data;
+
+        // Si un socio intenta entrar por URL a la reserva de otra persona, lo redirigimos
+        if (!isAdmin && Number(usuario_id) !== Number(currentUserId)) {
+          navigate('/reservas', { replace: true });
+          return;
+        }
+
         setForm({
           usuario_id: String(usuario_id),
           clase_id: String(clase_id),
@@ -80,7 +93,7 @@ export default function ReservaFormPage() {
     return () => {
       activo = false;
     };
-  }, [id, esNuevo]);
+  }, [id, esNuevo, isAdmin, currentUserId, navigate]);
 
   const handleChange = ({ target: { name, value } }) => {
     setForm((actual) => ({ ...actual, [name]: value }));
@@ -92,10 +105,14 @@ export default function ReservaFormPage() {
     setSuccess(null);
     setSaving(true);
 
+    const payload = isAdmin
+      ? form
+      : { ...form, usuario_id: String(currentUserId) };
+
     try {
       const response = esNuevo
-        ? await reservasService.create(form)
-        : await reservasService.update(id, form);
+        ? await reservasService.create(payload)
+        : await reservasService.update(id, payload);
 
       if (!response.ok) {
         setError(response.body);
@@ -137,11 +154,17 @@ export default function ReservaFormPage() {
     <section className="form-page">
       <header className="list-header">
         <div>
-          <h2 className="form-title">{esNuevo ? 'Nueva reserva' : `Reserva #${id}`}</h2>
+          <h2 className="form-title">
+            {esNuevo ? (isAdmin ? 'Nueva reserva' : 'Reservar clase') : `Reserva #${id}`}
+          </h2>
           <p className="form-subtitle">
             {esNuevo
-              ? 'Completá los datos para registrar una reserva.'
-              : 'Visualizá, editá o eliminá el registro.'}
+              ? isAdmin
+                ? 'Asigná una clase a un socio.'
+                : 'Elegí una de las clases disponibles y la fecha.'
+              : isAdmin
+              ? 'Visualizá, editá o eliminá el registro.'
+              : 'Podés cambiar la fecha o cancelar tu reserva.'}
           </p>
         </div>
         <div className="header-actions">
@@ -158,30 +181,32 @@ export default function ReservaFormPage() {
       <Message type="success" payload={success} />
 
       <form className="form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label className="form-label" htmlFor="usuario_id">
-            Socio
-          </label>
-          <select
-            className="form-input"
-            id="usuario_id"
-            name="usuario_id"
-            value={form.usuario_id}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Seleccionar socio</option>
-            {usuarios.map((usuario) => (
-              <option key={usuario.id_usuario} value={usuario.id_usuario}>
-                {usuario.nombre} {usuario.apellido} · {usuario.email}
-              </option>
-            ))}
-          </select>
-        </div>
+        {isAdmin && (
+          <div className="form-group">
+            <label className="form-label" htmlFor="usuario_id">
+              Socio
+            </label>
+            <select
+              className="form-input"
+              id="usuario_id"
+              name="usuario_id"
+              value={form.usuario_id}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Seleccionar socio</option>
+              {usuarios.map((usuario) => (
+                <option key={usuario.id_usuario} value={usuario.id_usuario}>
+                  {usuario.nombre} {usuario.apellido} · {usuario.email}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="form-group">
           <label className="form-label" htmlFor="clase_id">
-            Clase
+            Clase disponible
           </label>
           <select
             className="form-input"
@@ -189,6 +214,7 @@ export default function ReservaFormPage() {
             name="clase_id"
             value={form.clase_id}
             onChange={handleChange}
+            disabled={!isAdmin && !esNuevo}
             required
           >
             <option value="">Seleccionar clase</option>
@@ -216,32 +242,42 @@ export default function ReservaFormPage() {
             />
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="estado">
-              Estado
-            </label>
-            <select
-              className="form-input"
-              id="estado"
-              name="estado"
-              value={form.estado}
-              onChange={handleChange}
-              required
-            >
-              {estadosReservaMock.map((estado) => (
-                <option key={estado} value={estado}>
-                  {estado}
-                </option>
-              ))}
-            </select>
-          </div>
+          {(isAdmin || !esNuevo) && (
+            <div className="form-group">
+              <label className="form-label" htmlFor="estado">
+                Estado
+              </label>
+              <select
+                className="form-input"
+                id="estado"
+                name="estado"
+                value={form.estado}
+                onChange={handleChange}
+                required
+              >
+                {estadosReservaMock
+                  .filter((est) => isAdmin || est !== 'pendiente')
+                  .map((estado) => (
+                    <option key={estado} value={estado}>
+                      {estado}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="form-actions">
           <button className="button" type="submit" disabled={saving}>
-            {saving ? 'Guardando…' : esNuevo ? 'Crear reserva' : 'Guardar cambios'}
+            {saving
+              ? 'Guardando…'
+              : esNuevo
+              ? isAdmin
+                ? 'Crear reserva'
+                : 'Confirmar reserva'
+              : 'Guardar cambios'}
           </button>
-          {!esNuevo && (
+          {!esNuevo && isAdmin && (
             <button
               className="button button--danger"
               type="button"

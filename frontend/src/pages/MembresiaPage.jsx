@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { estadosValidos } from '../mocks/membresias.mock.js';
 import { membresiasService } from '../services/membresiasService.js';
+import { getSession } from '../services/session.js';
 
 const filtrosIniciales = {
   page: 1,
@@ -19,6 +20,9 @@ const listaVacia = { items: [], page: 1, limit: 10, total: 0, totalPages: 1 };
 
 export default function MembresiaPage() {
   const navigate = useNavigate();
+  const session = getSession();
+  const isAdmin = session?.user?.role === 'admin';
+
   const [filtros, setFiltros] = useState(filtrosIniciales);
   const [lista, setLista] = useState(listaVacia);
   const [usuarios, setUsuarios] = useState([]);
@@ -30,17 +34,19 @@ export default function MembresiaPage() {
   useEffect(() => {
     let activo = true;
 
-    membresiasService
-      .getUsuarios()
-      .then((response) => {
-        if (activo && response.ok) setUsuarios(response.body.data);
-      })
-      .catch(() => {});
+    if (isAdmin) {
+      membresiasService
+        .getUsuarios()
+        .then((response) => {
+          if (activo && response.ok) setUsuarios(response.body.data);
+        })
+        .catch(() => {});
+    }
 
     return () => {
       activo = false;
     };
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     let activo = true;
@@ -84,15 +90,21 @@ export default function MembresiaPage() {
       <header className="list-header">
         <div>
           <h2 className="form-title">Membresías</h2>
-          <p className="form-subtitle">Listado simulado con paginado y filtros.</p>
+          <p className="form-subtitle">
+            {isAdmin
+              ? 'Administración y control de membresías de socios.'
+              : 'Consultá el estado de tu membresía y planes.'}
+          </p>
         </div>
         <div className="header-actions">
           <Link className="button button--small button--outline" to="/menu">
             Volver al menú
           </Link>
-          <Link className="button button--small" to="/membresias/nuevo">
-            Nueva membresía
-          </Link>
+          {isAdmin && (
+            <Link className="button button--small" to="/membresias/nuevo">
+              Nueva membresía
+            </Link>
+          )}
         </div>
       </header>
 
@@ -109,22 +121,24 @@ export default function MembresiaPage() {
           </select>
         </label>
 
-        <label className="form-group">
-          <span className="form-label">Socio</span>
-          <select
-            className="form-input"
-            name="usuario_id"
-            value={filtros.usuario_id}
-            onChange={handleChange}
-          >
-            <option value="">Todos</option>
-            {usuarios.map((usuario) => (
-              <option key={usuario.id_usuario} value={usuario.id_usuario}>
-                {usuario.nombre} {usuario.apellido}
-              </option>
-            ))}
-          </select>
-        </label>
+        {isAdmin && (
+          <label className="form-group">
+            <span className="form-label">Socio</span>
+            <select
+              className="form-input"
+              name="usuario_id"
+              value={filtros.usuario_id}
+              onChange={handleChange}
+            >
+              <option value="">Todos</option>
+              {usuarios.map((usuario) => (
+                <option key={usuario.id_usuario} value={usuario.id_usuario}>
+                  {usuario.nombre} {usuario.apellido}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="form-group">
           <span className="form-label">Desde</span>
@@ -152,7 +166,7 @@ export default function MembresiaPage() {
           <span className="form-label">Ordenar por</span>
           <select className="form-input" name="sortBy" value={filtros.sortBy} onChange={handleChange}>
             <option value="id_membresia">ID</option>
-            <option value="usuario_id">Socio</option>
+            {isAdmin && <option value="usuario_id">Socio</option>}
             <option value="fecha_inicio">Fecha inicio</option>
             <option value="fecha_fin">Fecha fin</option>
             <option value="estado">Estado</option>
@@ -184,44 +198,48 @@ export default function MembresiaPage() {
           <thead>
             <tr>
               <th>ID</th>
-              <th>Socio</th>
+              {isAdmin && <th>Socio</th>}
               <th>Inicio</th>
               <th>Fin</th>
               <th>Estado</th>
-              <th></th>
+              {isAdmin && <th></th>}
             </tr>
           </thead>
           <tbody>
             {lista.items.map((item) => (
               <tr
                 key={item.id_membresia}
-                className="data-row"
-                onClick={() => navigate(`/membresias/${item.id_membresia}`)}
+                className={isAdmin ? 'data-row' : undefined}
+                onClick={isAdmin ? () => navigate(`/membresias/${item.id_membresia}`) : undefined}
               >
                 <td>{item.id_membresia}</td>
-                <td>
-                  {item.usuario
-                    ? `${item.usuario.nombre} ${item.usuario.apellido}`
-                    : `Socio #${item.usuario_id}`}
-                </td>
+                {isAdmin && (
+                  <td>
+                    {item.usuario
+                      ? `${item.usuario.nombre} ${item.usuario.apellido}`
+                      : `Socio #${item.usuario_id}`}
+                  </td>
+                )}
                 <td>{item.fecha_inicio}</td>
                 <td>{item.fecha_fin}</td>
                 <td>
                   <span className={`badge badge--${item.estado}`}>{item.estado}</span>
                 </td>
-                <td>
-                  <Link
-                    to={`/membresias/${item.id_membresia}`}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    Ver
-                  </Link>
-                </td>
+                {isAdmin && (
+                  <td>
+                    <Link
+                      to={`/membresias/${item.id_membresia}`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      Ver
+                    </Link>
+                  </td>
+                )}
               </tr>
             ))}
             {lista.items.length === 0 && !loading && (
               <tr>
-                <td colSpan="6" className="table-empty">
+                <td colSpan={isAdmin ? '6' : '5'} className="table-empty">
                   No hay membresías para los filtros seleccionados.
                 </td>
               </tr>

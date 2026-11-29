@@ -3,22 +3,27 @@ import { Link, useNavigate } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { estadosReservaMock } from '../mocks/reservas.mock.js';
 import { reservasService } from '../services/reservasService.js';
-
-const filtrosIniciales = {
-  page: 1,
-  limit: 10,
-  estado: '',
-  usuario_id: '',
-  clase_id: '',
-  sortBy: 'id_reserva',
-  order: 'asc',
-};
+import { getSession } from '../services/session.js';
 
 const listaVacia = { items: [], page: 1, limit: 10, total: 0, totalPages: 1 };
 
 export default function ReservasPage() {
   const navigate = useNavigate();
-  const [filtros, setFiltros] = useState(filtrosIniciales);
+  const session = getSession();
+  const userId = session?.user?.id ?? '';
+  const isAdmin = session?.user?.role === 'admin';
+
+  // Si es socio, filtramos automáticamente por su propio usuario_id
+  const [filtros, setFiltros] = useState({
+    page: 1,
+    limit: 10,
+    estado: '',
+    usuario_id: isAdmin ? '' : String(userId),
+    clase_id: '',
+    sortBy: 'id_reserva',
+    order: 'asc',
+  });
+
   const [lista, setLista] = useState(listaVacia);
   const [usuarios, setUsuarios] = useState([]);
   const [clases, setClases] = useState([]);
@@ -30,12 +35,14 @@ export default function ReservasPage() {
   useEffect(() => {
     let activo = true;
 
-    reservasService
-      .getUsuarios()
-      .then((response) => {
-        if (activo && response.ok) setUsuarios(response.body.data);
-      })
-      .catch(() => {});
+    if (isAdmin) {
+      reservasService
+        .getUsuarios()
+        .then((response) => {
+          if (activo && response.ok) setUsuarios(response.body.data);
+        })
+        .catch(() => {});
+    }
 
     reservasService
       .getClases()
@@ -50,7 +57,7 @@ export default function ReservasPage() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     let activo = true;
@@ -99,15 +106,19 @@ export default function ReservasPage() {
     <section className="list-page">
       <header className="list-header">
         <div>
-          <h2 className="form-title">Reservas</h2>
-          <p className="form-subtitle">Listado de reservas de clases con filtros y paginado.</p>
+          <h2 className="form-title">{isAdmin ? 'Reservas' : 'Mis Reservas'}</h2>
+          <p className="form-subtitle">
+            {isAdmin
+              ? 'Administración general de reservas de clases.'
+              : 'Consultá tus turnos reservados o elegí una clase disponible.'}
+          </p>
         </div>
         <div className="header-actions">
           <Link className="button button--small button--outline" to="/menu">
             Volver al menú
           </Link>
           <Link className="button button--small" to="/reservas/nuevo">
-            Nueva reserva
+            {isAdmin ? 'Nueva reserva' : 'Reservar clase'}
           </Link>
         </div>
       </header>
@@ -125,22 +136,24 @@ export default function ReservasPage() {
           </select>
         </label>
 
-        <label className="form-group">
-          <span className="form-label">Socio</span>
-          <select
-            className="form-input"
-            name="usuario_id"
-            value={filtros.usuario_id}
-            onChange={handleChange}
-          >
-            <option value="">Todos</option>
-            {usuarios.map((usuario) => (
-              <option key={usuario.id_usuario} value={usuario.id_usuario}>
-                {usuario.nombre} {usuario.apellido}
-              </option>
-            ))}
-          </select>
-        </label>
+        {isAdmin && (
+          <label className="form-group">
+            <span className="form-label">Socio</span>
+            <select
+              className="form-input"
+              name="usuario_id"
+              value={filtros.usuario_id}
+              onChange={handleChange}
+            >
+              <option value="">Todos</option>
+              {usuarios.map((usuario) => (
+                <option key={usuario.id_usuario} value={usuario.id_usuario}>
+                  {usuario.nombre} {usuario.apellido}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="form-group">
           <span className="form-label">Clase</span>
@@ -163,7 +176,7 @@ export default function ReservasPage() {
           <span className="form-label">Ordenar por</span>
           <select className="form-input" name="sortBy" value={filtros.sortBy} onChange={handleChange}>
             <option value="id_reserva">ID</option>
-            <option value="usuario_id">Socio</option>
+            {isAdmin && <option value="usuario_id">Socio</option>}
             <option value="clase_id">Clase</option>
             <option value="fecha_reserva">Fecha</option>
             <option value="estado">Estado</option>
@@ -195,7 +208,7 @@ export default function ReservasPage() {
           <thead>
             <tr>
               <th>ID</th>
-              <th>Socio</th>
+              {isAdmin && <th>Socio</th>}
               <th>Clase</th>
               <th>Fecha</th>
               <th>Estado</th>
@@ -210,11 +223,13 @@ export default function ReservasPage() {
                 onClick={() => navigate(`/reservas/${item.id_reserva}`)}
               >
                 <td>{item.id_reserva}</td>
-                <td>
-                  {item.usuario
-                    ? `${item.usuario.nombre} ${item.usuario.apellido}`
-                    : `Socio #${item.usuario_id}`}
-                </td>
+                {isAdmin && (
+                  <td>
+                    {item.usuario
+                      ? `${item.usuario.nombre} ${item.usuario.apellido}`
+                      : `Socio #${item.usuario_id}`}
+                  </td>
+                )}
                 <td>{item.clase ? item.clase.nombre : `Clase #${item.clase_id}`}</td>
                 <td>{item.fecha_reserva}</td>
                 <td>
@@ -225,14 +240,14 @@ export default function ReservasPage() {
                     to={`/reservas/${item.id_reserva}`}
                     onClick={(event) => event.stopPropagation()}
                   >
-                    Ver
+                    {isAdmin ? 'Ver' : 'Gestionar'}
                   </Link>
                 </td>
               </tr>
             ))}
             {lista.items.length === 0 && !loading && (
               <tr>
-                <td colSpan="6" className="table-empty">
+                <td colSpan={isAdmin ? '6' : '5'} className="table-empty">
                   No hay reservas para los filtros seleccionados.
                 </td>
               </tr>

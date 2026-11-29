@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
-import { getCurrentUserId } from '../services/session.js';
+import { getSession } from '../services/session.js';
 
 export default function MenuPage() {
-  const userId = getCurrentUserId();
+  const session = getSession();
+  const userId = session?.user?.id;
+  const userRole = session?.user?.role;
   const profilePath = userId ? `/usuarios/${userId}` : '/login';
 
   const options = [
@@ -11,32 +13,49 @@ export default function MenuPage() {
       to: '/clases',
       icon: '▦',
       description: 'Gestión de clases',
+      adminOnly: false,
     },
     {
       label: 'Reservas',
       to: '/reservas',
       icon: '▣',
       description: 'Gestión de reservas',
+      adminOnly: false,
     },
     {
       label: 'Membresía',
       to: '/membresias',
       icon: '◆',
       description: 'Planes y socios',
+      adminOnly: false,
     },
     {
       label: 'Mi perfil',
       to: profilePath,
       icon: '◉',
       description: userId ? `Usuario #${userId}` : 'Iniciá sesión',
+      adminOnly: false,
+    },
+    {
+      label: 'Roles',
+      to: '/roles',
+      icon: '⚙',
+      description: 'Administración de roles',
+      adminOnly: true,
     },
     {
       label: 'Reportes',
       to: '/reportes',
       icon: '◫',
       description: 'Estadísticas del sistema',
+      adminOnly: true,
     },
   ];
+
+  // Filtramos las opciones: si es admin ve todo, si es socio (user) se ocultan las exclusivas
+  const visibleOptions = options.filter(
+    (opt) => !opt.adminOnly || userRole === 'admin'
+  );
 
   return (
     <section className="menu-page">
@@ -46,7 +65,7 @@ export default function MenuPage() {
       </header>
 
       <nav className="menu-grid" aria-label="Menú principal">
-        {options.map(({ label, to, icon, description }) => (
+        {visibleOptions.map(({ label, to, icon, description }) => (
           <Link className="menu-card" to={to} key={to}>
             <span className="menu-card__icon" aria-hidden="true">
               {icon}
