@@ -1,0 +1,61 @@
+{
+  "info": {
+    "_postman_id": "8d0a4304-95cb-415c-828a-ce0dfe64bb3a",
+    "name": "consultorio",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "39916085"
+  },
+  "item": [
+    {
+      "name": "lista roles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/roles",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "roles"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "crear rol",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Invitado\",\r\n  \"descripcion\": \"Solo puede ver clases\",\r\n  \"estado\": \"Activo\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/roles",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "roles"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
