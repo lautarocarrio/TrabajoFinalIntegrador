@@ -1,67 +1,107 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Message from '../components/Message.jsx';
+import { diasSemana } from '../mocks/clases.mock.js';
 import { clasesService } from '../services/clasesService.js';
-import { getSession } from '../services/session.js';
+import { reservasService } from '../services/reservasService.js';
+import { getSession, isAdmin } from '../services/session.js';
 
-const filtrosIniciales = {
-  page: 1,
-  limit: 10,
-  search: '',
-  active: '',
-  sortBy: 'id_clase',
-  order: 'asc',
-};
-
-const listaVacia = { items: [], page: 1, limit: 10, total: 0, totalPages: 1 };
+const fechaHoy = () => new Date().toISOString().slice(0, 10);
 
 export default function ClasesPage() {
   const navigate = useNavigate();
-  const isAdmin = getSession()?.user?.role === 'admin';
+  const session = getSession();
+  const admin = isAdmin();
+  const userId = session?.user?.id;
 
-  const [filtros, setFiltros] = useState(filtrosIniciales);
-  const [lista, setLista] = useState(listaVacia);
+  const [clases, setClases] = useState([]);
+  const [reservas, setReservas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [busy, setBusy] = useState(null);
 
-  const { page, limit, search, active, sortBy, order } = filtros;
+  const cargar = async (activo = { current: true }) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [clasesRes, reservasRes] = await Promise.all([
+        clasesService.list({ page: 1, limit: 100, sortBy: 'hora', order: 'asc' }),
+        userId
+          ? reservasService.list({ page: 1, limit: 100, usuario_id: userId })
+          : Promise.resolve({ ok: true, body: { data: { items: [] } } }),
+      ]);
+      if (!activo.current) return;
+      if (!clasesRes.ok) throw new Error(clasesRes.body?.message || 'No se pudieron cargar las clases.');
+      setClases(clasesRes.body.data.items || []);
+      if (reservasRes.ok) setReservas(reservasRes.body.data.items || []);
+    } catch (e) {
+      if (activo.current) setError({ message: e.message || 'No se pudo cargar el horario.' });
+    } finally {
+      if (activo.current) setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    let activo = true;
-
-    clasesService
-      .list({ page, limit, search, active, sortBy, order })
-      .then((response) => {
-        if (!activo) return;
-        if (!response.ok) {
-          setError(response.body);
-          return;
-        }
-        setLista(response.body.data);
-      })
-      .catch(() => {
-        if (activo) setError({ message: 'No se pudo obtener el listado de clases.' });
-      })
-      .finally(() => {
-        if (activo) setLoading(false);
-      });
-
+    const activo = { current: true };
+    Promise.resolve().then(() => cargar(activo));
     return () => {
-      activo = false;
+      activo.current = false;
     };
-  }, [page, limit, search, active, sortBy, order]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
-  const handleChange = ({ target: { name, value } }) => {
-    setFiltros((actuales) => ({ ...actuales, [name]: value, page: 1 }));
-    setLoading(true);
+  const inscriptoEn = (claseId) =>
+    reservas.some(
+      (r) => Number(r.clase_id) === Number(claseId) && Number(r.usuario_id) === Number(userId) && r.estado !== 'cancelada',
+    );
+
+  const handleInscribirse = async (clase) => {
+    if (!userId) return;
+    setBusy(clase.id_clase);
     setError(null);
+    setFeedback(null);
+    try {
+      const response = await reservasService.create({
+        usuario_id: userId,
+        clase_id: clase.id_clase,
+        fecha_reserva: fechaHoy(),
+        estado: 'confirmada',
+      });
+      if (!response.ok) {
+        setError(response.body);
+        return;
+      }
+      setFeedback({ message: `Te inscribiste en ${clase.nombre}.` });
+      await cargar();
+    } catch {
+      setError({ message: 'No se pudo completar la inscripción.' });
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const irAPagina = (paginaNueva) => {
-    setFiltros((actuales) => ({ ...actuales, page: paginaNueva }));
-    setLoading(true);
+  const handleEliminar = async (clase) => {
+    if (!window.confirm(`¿Eliminar la clase "${clase.nombre}"?`)) return;
+    setBusy(clase.id_clase);
     setError(null);
+    setFeedback(null);
+    try {
+      const response = await clasesService.remove(clase.id_clase);
+      if (!response.ok) {
+        setError(response.body);
+        return;
+      }
+      setFeedback({ message: 'Clase eliminada correctamente.' });
+      await cargar();
+    } catch {
+      setError({ message: 'No se pudo eliminar la clase.' });
+    } finally {
+      setBusy(null);
+    }
   };
+
+  const clasesVisibles = admin ? clases : clases.filter((c) => c.active);
 
   return (
     <section className="list-page">
@@ -69,16 +109,14 @@ export default function ClasesPage() {
         <div>
           <h2 className="form-title">Clases</h2>
           <p className="form-subtitle">
-            {isAdmin
-              ? 'Administración de clases del gimnasio con filtros y búsqueda.'
-              : 'Consultá las clases disponibles en el gimnasio.'}
+            {admin ? 'Administrá el horario semanal de clases.' : 'Horario semanal. Inscribite en las clases disponibles.'}
           </p>
         </div>
         <div className="header-actions">
           <Link className="button button--small button--outline" to="/menu">
             Volver al menú
           </Link>
-          {isAdmin && (
+          {admin && (
             <Link className="button button--small" to="/clases/nuevo">
               Nueva clase
             </Link>
@@ -86,133 +124,71 @@ export default function ClasesPage() {
         </div>
       </header>
 
-      <div className="filter-bar">
-        <label className="form-group">
-          <span className="form-label">Buscar</span>
-          <input
-            className="form-input"
-            type="text"
-            name="search"
-            placeholder="Nombre o descripción..."
-            value={filtros.search}
-            onChange={handleChange}
-          />
-        </label>
-
-        <label className="form-group">
-          <span className="form-label">Estado</span>
-          <select className="form-input" name="active" value={filtros.active} onChange={handleChange}>
-            <option value="">Todas</option>
-            <option value="true">Activas</option>
-            <option value="false">Inactivas</option>
-          </select>
-        </label>
-
-        <label className="form-group">
-          <span className="form-label">Ordenar por</span>
-          <select className="form-input" name="sortBy" value={filtros.sortBy} onChange={handleChange}>
-            <option value="id_clase">ID</option>
-            <option value="nombre">Nombre</option>
-            <option value="duracion_minutos">Duración</option>
-          </select>
-        </label>
-
-        <label className="form-group">
-          <span className="form-label">Dirección</span>
-          <select className="form-input" name="order" value={filtros.order} onChange={handleChange}>
-            <option value="asc">Ascendente</option>
-            <option value="desc">Descendente</option>
-          </select>
-        </label>
-
-        <label className="form-group">
-          <span className="form-label">Por página</span>
-          <select className="form-input" name="limit" value={filtros.limit} onChange={handleChange}>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-          </select>
-        </label>
-      </div>
-
       <Message type="error" payload={error} />
+      <Message type="success" payload={feedback} />
 
-      <div className="table-wrap">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Descripción</th>
-              <th>Duración (min)</th>
-              <th>Estado</th>
-              {isAdmin && <th></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {lista.items.map((item) => (
-              <tr
-                key={item.id_clase}
-                className={isAdmin ? 'data-row' : undefined}
-                onClick={isAdmin ? () => navigate(`/clases/${item.id_clase}`) : undefined}
-              >
-                <td>{item.id_clase}</td>
-                <td>{item.nombre}</td>
-                <td>{item.descripcion}</td>
-                <td>{item.duracion_minutos} min</td>
-                <td>
-                  <span className={`badge badge--${item.active ? 'activa' : 'vencida'}`}>
-                    {item.active ? 'Activa' : 'Inactiva'}
-                  </span>
-                </td>
-                {isAdmin && (
-                  <td>
-                    <Link
-                      to={`/clases/${item.id_clase}`}
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      Ver
-                    </Link>
-                  </td>
+      {loading ? (
+        <p className="loading">Cargando horario…</p>
+      ) : (
+        <div className="schedule-grid" aria-label="Horario semanal">
+          {diasSemana.map((dia) => {
+            const delDia = clasesVisibles
+              .filter((c) => c.dia === dia)
+              .sort((a, b) => String(a.hora || '').localeCompare(String(b.hora || '')));
+            return (
+              <section className="schedule-day" key={dia}>
+                <h3 className="schedule-day__title">{dia}</h3>
+                {delDia.length === 0 ? (
+                  <p className="schedule-day__empty">Sin clases</p>
+                ) : (
+                  delDia.map((clase) => {
+                    const yaInscripto = inscriptoEn(clase.id_clase);
+                    return (
+                      <article className={`schedule-card ${!clase.active ? 'schedule-card--inactive' : ''}`} key={clase.id_clase}>
+                        <div className="schedule-card__time">{clase.hora || '--:--'}</div>
+                        <div className="schedule-card__name">{clase.nombre}</div>
+                        <div className="schedule-card__meta">{clase.duracion_minutos} min</div>
+                        {admin && !clase.active && <span className="badge badge--vencida">Inactiva</span>}
+
+                        <div className="schedule-card__actions">
+                          {admin ? (
+                            <>
+                              <button
+                                className="button button--small button--outline"
+                                type="button"
+                                onClick={() => navigate(`/clases/${clase.id_clase}`)}
+                              >
+                                Editar
+                              </button>
+                              <button
+                                className="button button--small button--danger"
+                                type="button"
+                                disabled={busy === clase.id_clase}
+                                onClick={() => handleEliminar(clase)}
+                              >
+                                {busy === clase.id_clase ? '...' : 'Borrar'}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="button button--small"
+                              type="button"
+                              disabled={yaInscripto || busy === clase.id_clase}
+                              onClick={() => handleInscribirse(clase)}
+                            >
+                              {yaInscripto ? 'Inscripto' : busy === clase.id_clase ? '...' : 'Inscribirme'}
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
                 )}
-              </tr>
-            ))}
-            {lista.items.length === 0 && !loading && (
-              <tr>
-                <td colSpan={isAdmin ? '6' : '5'} className="table-empty">
-                  No hay clases para los filtros seleccionados.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <footer className="pagination">
-        <span>
-          Página {lista.page} de {lista.totalPages} · {lista.total} registros
-        </span>
-        <div className="pagination__actions">
-          <button
-            className="button button--small button--outline"
-            type="button"
-            disabled={lista.page <= 1 || loading}
-            onClick={() => irAPagina(lista.page - 1)}
-          >
-            Anterior
-          </button>
-          <button
-            className="button button--small button--outline"
-            type="button"
-            disabled={lista.page >= lista.totalPages || loading}
-            onClick={() => irAPagina(lista.page + 1)}
-          >
-            Siguiente
-          </button>
+              </section>
+            );
+          })}
         </div>
-      </footer>
-
-      {loading && <p className="loading">Cargando clases…</p>}
+      )}
     </section>
   );
 }

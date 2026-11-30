@@ -1,12 +1,10 @@
-# Backend
+# Backend - Bahía Gym
 
-API REST del prototipo construida con **Express**. No hay base de datos: los datos
-son **mocks en memoria** y todas las respuestas siguen una estructura única, de modo
-que se puedan reemplazar por consultas reales sin cambiar el frontend.
+API REST mock construida con **Express**. No hay base de datos: los datos se manejan en memoria y las respuestas están pensadas para ser reemplazadas por consultas reales sin cambiar el frontend.
 
 ## Requisitos
 
-- Node.js `^20.19.0 || ^22.13.0 || >=24` (requerido por ESLint 10)
+- Node.js `^20.19.0 || >=22.12.0`
 - npm >= 10
 
 ## Instalación
@@ -14,13 +12,15 @@ que se puedan reemplazar por consultas reales sin cambiar el frontend.
 ```bash
 cd backend
 npm install
-Copy-Item sample.env .env     # PowerShell en Windows
-# cp sample.env .env         # macOS / Linux
+# Windows PowerShell
+Copy-Item sample.env .env
+# macOS / Linux
+# cp sample.env .env
 ```
 
-El archivo `.env` está ignorado por Git. Nunca se versiona: se commitea solo `sample.env`.
-
 ## Variables de entorno
+
+Archivo: `sample.env` (copiar a `.env`, que está ignorado por Git).
 
 | Variable | Descripción | Valor por defecto |
 | --- | --- | --- |
@@ -32,92 +32,143 @@ El archivo `.env` está ignorado por Git. Nunca se versiona: se commitea solo `s
 
 | Comando | Acción |
 | --- | --- |
-| `npm run dev` | Inicia el servidor con recarga automática |
-| `npm start` | Inicia el servidor en producción |
-| `npm run lint` | Ejecuta ESLint sobre todo el proyecto |
-| `npm run lint:fix` | Ejecuta ESLint y corrige lo que puede corregir |
+| `npm run dev` | Inicia el servidor con recarga automática (`node --watch`) |
+| `npm start` | Inicia el servidor |
+| `npm run lint` | Ejecuta ESLint |
+| `npm run lint:fix` | Ejecuta ESLint con autofix |
 
-## Endpoints mock
+## Ejecución
 
-Base: `http://localhost:3000/api/v1`
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/health` | Verificación de que la API está activa |
-| `POST` | `/auth/login` | Ingreso simulado |
-| `POST` | `/auth/register` | Registro simulado (no persiste) |
-| `POST` | `/auth/forgot-password` | Recuperación simulada |
-
-### Membresías
-
-Campos respetando el DER (`MEMBRESIAS`): `id_membresia`, `usuario_id`,
-`fecha_inicio`, `fecha_fin`, `estado` (`activa` / `vencida` / `pendiente`).
-Cada respuesta incluye además `usuario` con un join simulado a `USUARIOS`.
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/membresias` | Listado paginado, ordenado y filtrado |
-| `GET` | `/membresias/usuarios` | Opciones de usuarios para el formulario |
-| `GET` | `/membresias/:id` | Detalle de una membresía |
-| `POST` | `/membresias` | Alta (devuelve 201) |
-| `PUT` | `/membresias/:id` | Modificación parcial o total |
-| `DELETE` | `/membresias/:id` | Baja lógica sobre el mock en memoria |
-
-Query params del listado:
-
-| Parámetro | Descripción | Ejemplo |
-| --- | --- | --- |
-| `page` | Página (desde 1) | `page=2` |
-| `limit` | Registros por página (1-50) | `limit=10` |
-| `sortBy` | `id_membresia`, `usuario_id`, `fecha_inicio`, `fecha_fin`, `estado` | `sortBy=fecha_inicio` |
-| `order` | `asc` / `desc` | `order=desc` |
-| `estado` | Filtro por estado | `estado=activa` |
-| `usuario_id` | Filtro por socio | `usuario_id=1` |
-| `fechaDesde` / `fechaHasta` | Rango sobre `fecha_inicio` | `fechaDesde=2026-01-01` |
-
-Ejemplo:
-
-```powershell
-Invoke-RestMethod -Uri 'http://localhost:3000/api/v1/membresias?page=1&limit=5&estado=activa&sortBy=fecha_inicio&order=desc'
+```bash
+npm run dev
 ```
 
-Todas las respuestas tienen el formato:
+Base URL local: `http://localhost:3000/api/v1`
+
+## Formato de respuesta
+
+La mayoría de endpoints usan:
 
 ```json
 {
   "success": true,
-  "message": "Ingreso simulado correctamente",
-  "data": { "user": { "id": 1, "name": "Usuario Demo", "email": "demo@test.com", "role": "admin" }, "token": "mock-token-..." },
+  "message": "Mensaje",
+  "data": {},
   "errors": []
 }
 ```
 
-Usuario de prueba: `demo@test.com` / `123456`.
+> Nota: `backend/src/modules/usuarios` y `backend/src/modules/roles` tienen formato legacy (`msg`, `code`, `data`, `meta`). Conviene unificarlos a `success/message/data/errors`.
 
-Ejemplo rápido:
+## Endpoints montados en `server.js`
 
-```powershell
-Invoke-RestMethod -Uri http://localhost:3000/api/v1/auth/login `
-  -Method Post -ContentType 'application/json' `
-  -Body '{"email":"demo@test.com","password":"123456"}'
+### Health
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/v1/health` | Verifica que la API está activa |
+
+### Auth
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| POST | `/api/v1/auth/login` | Login simulado |
+| POST | `/api/v1/auth/register` | Registro simulado |
+| POST | `/api/v1/auth/forgot-password` | Recuperación simulada |
+
+Usuario de prueba:
+
+```json
+{
+  "email": "demo@test.com",
+  "password": "123456"
+}
+```
+
+### Clases
+
+Campos: `id_clase`, `discipline_id`, `nombre`, `descripcion`, `duracion_minutos`, `dia`, `hora`, `active`.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/v1/clases` | Listado paginado/filtrado/ordenado |
+| GET | `/api/v1/clases/:id` | Detalle por ID |
+| POST | `/api/v1/clases` | Alta |
+| PUT | `/api/v1/clases/:id` | Modificación |
+| DELETE | `/api/v1/clases/:id` | Baja |
+
+Query params de listado: `page`, `limit`, `search`, `active`, `sortBy`, `order`.
+
+### Membresías
+
+Campos DER: `id_membresia`, `usuario_id`, `fecha_inicio`, `fecha_fin`, `estado`. Incluye `usuario` por join simulado.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/v1/membresias` | Listado paginado/filtrado/ordenado |
+| GET | `/api/v1/membresias/usuarios` | Usuarios disponibles para formulario |
+| GET | `/api/v1/membresias/:id` | Detalle por ID |
+| POST | `/api/v1/membresias` | Alta |
+| PUT | `/api/v1/membresias/:id` | Modificación |
+| DELETE | `/api/v1/membresias/:id` | Baja |
+
+Query params de listado: `page`, `limit`, `estado`, `usuario_id`, `fechaDesde`, `fechaHasta`, `sortBy`, `order`.
+
+### Reservas
+
+Campos: `id_reserva`, `usuario_id`, `clase_id`, `fecha_reserva`, `estado`. Incluye joins simulados.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/v1/reservas` | Listado paginado/filtrado/ordenado |
+| GET | `/api/v1/reservas/usuarios` | Usuarios disponibles para formulario |
+| GET | `/api/v1/reservas/:id` | Detalle por ID |
+| POST | `/api/v1/reservas` | Alta |
+| PUT | `/api/v1/reservas/:id` | Modificación |
+| DELETE | `/api/v1/reservas/:id` | Baja |
+
+Query params de listado: `page`, `limit`, `estado`, `usuario_id`, `clase_id`, `sortBy`, `order`.
+
+## Endpoints existentes pero no montados
+
+Existen archivos de rutas, pero no están registrados en `backend/src/server.js`:
+
+- `src/modules/usuarios/usuarios.routes.js`
+- `src/modules/roles/roles.routes.js`
+
+Si se necesitan para la entrega, montarlos en `server.js`, por ejemplo:
+
+```js
+import usuariosRoutes from './modules/usuarios/usuarios.routes.js';
+import rolesRoutes from './modules/roles/roles.routes.js';
+
+app.use('/api/v1/usuarios', usuariosRoutes);
+app.use('/api/v1/roles', rolesRoutes);
 ```
 
 ## Estructura
 
-```
+```text
 src/
-├── config/env.js              # carga de variables de entorno
-├── mocks/users.mock.js        # usuarios simulados (login)
-├── mocks/usuarios.mock.js     # resumen de USUARIOS para el join
-├── mocks/membresias.mock.js   # MEMBRESIAS en memoria + validaciones
-├── modules/auth/auth.routes.js # rutas de autenticación
-├── modules/membresias/        # rutas CRUD de membresías
-├── utils/http.js              # respuestas HTTP unificadas
-└── server.js                  # Express + CORS + middlewares
+├── config/env.js
+├── mocks/
+├── modules/
+│   ├── auth/auth.routes.js
+│   ├── clases/clases.routes.js
+│   ├── membresias/membresias.routes.js
+│   ├── reservas/reservas.routes.js
+│   ├── roles/roles.routes.js        # existe, no montado
+│   └── usuarios/usuarios.routes.js  # existe, no montado
+├── utils/http.js
+└── server.js
 ```
 
-## Próximos pasos
+## CORS / Deploy
 
-1. Agregar las entidades de cada alumno (listado paginado, detalle y ABM mock).
-2. Exportar la colección de Postman.
-3. Configurar el deploy (CORS con la URL real del frontend).
+- En local, `CORS_ORIGIN=http://localhost:5173`.
+- En producción, configurar `CORS_ORIGIN` con la URL pública del frontend.
+- Documentar la URL del backend deployado en el README raíz.
+
+## Postman
+
+Usar la colección del repositorio: [`../postman_collection.json`](../postman_collection.json).

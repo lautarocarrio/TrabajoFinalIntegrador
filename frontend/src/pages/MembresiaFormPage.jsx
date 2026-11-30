@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { estadosValidos } from '../mocks/membresias.mock.js';
 import { membresiasService } from '../services/membresiasService.js';
+import { isSocio } from '../services/session.js';
 
 const formularioVacio = {
   usuario_id: '',
@@ -15,6 +16,7 @@ export default function MembresiaFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const esNuevo = !id;
+  const socio = isSocio();
 
   const [form, setForm] = useState(formularioVacio);
   const [usuarios, setUsuarios] = useState([]);
@@ -25,6 +27,7 @@ export default function MembresiaFormPage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (socio) return undefined;
     let activo = true;
 
     membresiasService
@@ -69,7 +72,7 @@ export default function MembresiaFormPage() {
     return () => {
       activo = false;
     };
-  }, [id, esNuevo]);
+  }, [id, esNuevo, socio]);
 
   const handleChange = ({ target: { name, value } }) => {
     setForm((actual) => ({ ...actual, [name]: value }));
@@ -119,6 +122,8 @@ export default function MembresiaFormPage() {
       setDeleting(false);
     }
   };
+
+  if (socio) return <Navigate to="/membresias" replace />;
 
   if (loading) return <p className="loading">Cargando membresía…</p>;
 

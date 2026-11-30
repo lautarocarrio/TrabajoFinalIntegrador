@@ -20,12 +20,14 @@ const enteroValido = (valor, defecto, minimo, maximo) => {
   return Number.isInteger(numero) && numero >= minimo && numero <= maximo ? numero : defecto;
 };
 
-const payloadValido = (body = {}) => ({
-  ...(body.usuario_id !== undefined && { usuario_id: Number(body.usuario_id) }),
-  ...(body.clase_id !== undefined && { clase_id: Number(body.clase_id) }),
-  ...(body.fecha_reserva !== undefined && { fecha_reserva: String(body.fecha_reserva) }),
-  ...(body.estado !== undefined && { estado: String(body.estado).trim().toLowerCase() }),
-});
+const payloadValido = (body = {}) => {
+  const out = {};
+  if (body.usuario_id !== undefined && body.usuario_id !== '') out.usuario_id = Number(body.usuario_id);
+  if (body.clase_id !== undefined && body.clase_id !== '') out.clase_id = Number(body.clase_id);
+  if (body.fecha_reserva !== undefined && body.fecha_reserva !== '') out.fecha_reserva = String(body.fecha_reserva);
+  if (body.estado !== undefined && body.estado !== '') out.estado = String(body.estado).trim().toLowerCase();
+  return out;
+};
 
 // Opciones para el formulario (join simulado con USUARIOS).
 router.get('/usuarios', (_req, res) => ok(res, mockUsuarios, 'Usuarios disponibles'));

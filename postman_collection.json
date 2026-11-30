@@ -1,0 +1,413 @@
+{
+  "info": {
+    "name": "Bahia Gym - Prototipo API",
+    "_postman_id": "b7f3a6a1-6a1f-4d4e-9b1a-111111111111",
+    "description": "Colección completa del prototipo Bahía Gym. Base URL por defecto: http://localhost:3000/api/v1. La mayoría de endpoints responden {success,message,data,errors}. Los módulos legacy /usuarios y /roles pueden responder {msg,code,data,meta} y requieren estar montados en server.js.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@test.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nuevo Socio\",\n  \"email\": \"nuevo@test.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@test.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clases",
+      "item": [
+        {
+          "name": "Listar clases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clases?page=1&limit=10&search=&active=&sortBy=id_clase&order=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["clases"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "" },
+                { "key": "active", "value": "" },
+                { "key": "sortBy", "value": "id_clase" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener clase por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/clases/1", "host": ["{{baseUrl}}"], "path": ["clases", "1"] }
+          }
+        },
+        {
+          "name": "Crear clase",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discipline_id\": 1,\n  \"nombre\": \"Yoga Inicial\",\n  \"descripcion\": \"Clase suave para principiantes\",\n  \"duracion_minutos\": 45,\n  \"dia\": \"Lunes\",\n  \"hora\": \"10:00\",\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/clases", "host": ["{{baseUrl}}"], "path": ["clases"] }
+          }
+        },
+        {
+          "name": "Actualizar clase",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Yoga Inicial Editada\",\n  \"dia\": \"Martes\",\n  \"hora\": \"11:00\",\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/clases/1", "host": ["{{baseUrl}}"], "path": ["clases", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar clase",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/clases/1", "host": ["{{baseUrl}}"], "path": ["clases", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Membresias",
+      "item": [
+        {
+          "name": "Listar membresias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/membresias?page=1&limit=10&estado=&usuario_id=&fechaDesde=&fechaHasta=&sortBy=id_membresia&order=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["membresias"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "estado", "value": "" },
+                { "key": "usuario_id", "value": "" },
+                { "key": "fechaDesde", "value": "" },
+                { "key": "fechaHasta", "value": "" },
+                { "key": "sortBy", "value": "id_membresia" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Usuarios para membresias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/membresias/usuarios", "host": ["{{baseUrl}}"], "path": ["membresias", "usuarios"] }
+          }
+        },
+        {
+          "name": "Obtener membresia por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/membresias/1", "host": ["{{baseUrl}}"], "path": ["membresias", "1"] }
+          }
+        },
+        {
+          "name": "Crear membresia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": 2,\n  \"fecha_inicio\": \"2026-12-01\",\n  \"fecha_fin\": \"2027-11-30\",\n  \"estado\": \"activa\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/membresias", "host": ["{{baseUrl}}"], "path": ["membresias"] }
+          }
+        },
+        {
+          "name": "Actualizar membresia",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha_fin\": \"2027-12-31\",\n  \"estado\": \"activa\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/membresias/1", "host": ["{{baseUrl}}"], "path": ["membresias", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar membresia",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/membresias/1", "host": ["{{baseUrl}}"], "path": ["membresias", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservas",
+      "item": [
+        {
+          "name": "Listar reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas?page=1&limit=10&estado=&usuario_id=&clase_id=&sortBy=id_reserva&order=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservas"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "estado", "value": "" },
+                { "key": "usuario_id", "value": "" },
+                { "key": "clase_id", "value": "" },
+                { "key": "sortBy", "value": "id_reserva" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Usuarios para reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/reservas/usuarios", "host": ["{{baseUrl}}"], "path": ["reservas", "usuarios"] }
+          }
+        },
+        {
+          "name": "Obtener reserva por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/reservas/1", "host": ["{{baseUrl}}"], "path": ["reservas", "1"] }
+          }
+        },
+        {
+          "name": "Crear reserva",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": 2,\n  \"clase_id\": 1,\n  \"fecha_reserva\": \"2026-12-01\",\n  \"estado\": \"confirmada\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas", "host": ["{{baseUrl}}"], "path": ["reservas"] }
+          }
+        },
+        {
+          "name": "Actualizar reserva",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas/1", "host": ["{{baseUrl}}"], "path": ["reservas", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/reservas/1", "host": ["{{baseUrl}}"], "path": ["reservas", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles (legacy, requiere montar ruta)",
+      "item": [
+        {
+          "name": "Listar roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles?page=1&limit=10&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reporte roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/roles/reportes/general", "host": ["{{baseUrl}}"], "path": ["roles", "reportes", "general"] }
+          }
+        },
+        {
+          "name": "Obtener rol por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/roles/1", "host": ["{{baseUrl}}"], "path": ["roles", "1"] }
+          }
+        },
+        {
+          "name": "Crear rol",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Invitado\",\n  \"descripcion\": \"Acceso limitado\",\n  \"estado\": \"Activo\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/roles", "host": ["{{baseUrl}}"], "path": ["roles"] }
+          }
+        },
+        {
+          "name": "Actualizar rol",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Administrador Editado\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/roles/1", "host": ["{{baseUrl}}"], "path": ["roles", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar rol",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/roles/1", "host": ["{{baseUrl}}"], "path": ["roles", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios (legacy, requiere montar ruta)",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?page=1&limit=10&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["usuarios"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/usuarios/1", "host": ["{{baseUrl}}"], "path": ["usuarios", "1"] }
+          }
+        },
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Usuario\",\n  \"email\": \"nuevo@test.com\",\n  \"rol\": \"Usuario\",\n  \"activo\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/usuarios", "host": ["{{baseUrl}}"], "path": ["usuarios"] }
+          }
+        },
+        {
+          "name": "Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jeremias Editado\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/usuarios/1", "host": ["{{baseUrl}}"], "path": ["usuarios", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/usuarios/3", "host": ["{{baseUrl}}"], "path": ["usuarios", "3"] }
+          }
+        }
+      ]
+    }
+  ]
+}

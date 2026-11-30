@@ -3,11 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Message from '../components/Message.jsx';
 import { clasesService } from '../services/clasesService.js';
 
+const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
 const formularioVacio = {
   discipline_id: '',
   nombre: '',
   descripcion: '',
   duracion_minutos: '60',
+  dia: 'Lunes',
+  hora: '08:00',
   active: true,
 };
 
@@ -50,12 +54,14 @@ export default function ClaseFormPage() {
           return;
         }
 
-        const { discipline_id, nombre, descripcion, duracion_minutos, active } = response.body.data;
+        const { discipline_id, nombre, descripcion, duracion_minutos, dia, hora, active } = response.body.data;
         setForm({
           discipline_id: discipline_id ? String(discipline_id) : '',
           nombre: nombre ?? '',
           descripcion: descripcion ?? '',
           duracion_minutos: duracion_minutos ? String(duracion_minutos) : '60',
+          dia: dia ?? 'Lunes',
+          hora: hora ?? '08:00',
           active: Boolean(active),
         });
         setLoading(false);
@@ -206,6 +212,36 @@ export default function ClaseFormPage() {
             onChange={handleChange}
             placeholder="Detalles de la clase..."
           />
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label" htmlFor="dia">
+              Día
+            </label>
+            <select className="form-input" id="dia" name="dia" value={form.dia} onChange={handleChange} required>
+              {DIAS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="hora">
+              Hora
+            </label>
+            <input
+              className="form-input"
+              id="hora"
+              name="hora"
+              type="time"
+              value={form.hora}
+              onChange={handleChange}
+              required
+            />
+          </div>
         </div>
 
         <div className="form-row">

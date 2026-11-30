@@ -64,12 +64,14 @@ const validar = (payload = {}, parcial = false) => {
   return errores;
 };
 
-const normalizar = (payload = {}) => ({
-  ...(payload.usuario_id !== undefined && { usuario_id: Number(payload.usuario_id) }),
-  ...(payload.clase_id !== undefined && { clase_id: Number(payload.clase_id) }),
-  ...(payload.fecha_reserva !== undefined && { fecha_reserva: String(payload.fecha_reserva) }),
-  ...(payload.estado !== undefined && { estado: String(payload.estado).trim().toLowerCase() }),
-});
+const normalizar = (payload = {}) => {
+  const out = {};
+  if (payload.usuario_id !== undefined && payload.usuario_id !== '') out.usuario_id = Number(payload.usuario_id);
+  if (payload.clase_id !== undefined && payload.clase_id !== '') out.clase_id = Number(payload.clase_id);
+  if (payload.fecha_reserva !== undefined && payload.fecha_reserva !== '') out.fecha_reserva = String(payload.fecha_reserva);
+  if (payload.estado !== undefined && payload.estado !== '') out.estado = String(payload.estado).trim().toLowerCase();
+  return out;
+};
 
 const mockList = async (params = {}) => {
   await wait(250);

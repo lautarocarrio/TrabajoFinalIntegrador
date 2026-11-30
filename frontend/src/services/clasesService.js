@@ -33,18 +33,28 @@ const request = async (path, options = {}) => {
   return { ok: response.ok, status: response.status, body: await response.json() };
 };
 
+const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
 const validar = (payload = {}, parcial = false) => {
-  const { nombre, duracion_minutos, active } = payload;
+  const { nombre, duracion_minutos, active, dia, hora } = payload;
   const errores = [];
 
   if (!parcial && !nombre) errores.push('El nombre de la clase es obligatorio.');
   if (!parcial && !duracion_minutos) errores.push('La duración en minutos es obligatoria.');
+  if (!parcial && !dia) errores.push('El día es obligatorio.');
+  if (!parcial && !hora) errores.push('La hora es obligatoria.');
 
   if (duracion_minutos !== undefined && (isNaN(duracion_minutos) || Number(duracion_minutos) <= 0)) {
     errores.push('duracion_minutos debe ser un número mayor a 0.');
   }
   if (active !== undefined && typeof active !== 'boolean') {
     errores.push('active debe ser un valor booleano (true/false).');
+  }
+  if (dia !== undefined && dia !== '' && !DIAS.includes(dia)) {
+    errores.push('El día no es válido.');
+  }
+  if (hora !== undefined && hora !== '' && !/^\d{2}:\d{2}$/.test(String(hora))) {
+    errores.push('La hora debe tener formato HH:MM.');
   }
 
   return errores;
@@ -55,6 +65,8 @@ const normalizar = (payload = {}) => ({
   ...(payload.nombre !== undefined && { nombre: String(payload.nombre).trim() }),
   ...(payload.descripcion !== undefined && { descripcion: String(payload.descripcion).trim() }),
   ...(payload.duracion_minutos !== undefined && { duracion_minutos: Number(payload.duracion_minutos) }),
+  ...(payload.dia !== undefined && { dia: String(payload.dia).trim() }),
+  ...(payload.hora !== undefined && { hora: String(payload.hora).trim() }),
   ...(payload.active !== undefined && { active: Boolean(payload.active) }),
 });
 

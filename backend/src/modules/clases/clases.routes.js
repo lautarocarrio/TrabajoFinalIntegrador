@@ -11,7 +11,7 @@ import { created, fail, notFound, ok } from '../../utils/http.js';
 
 const router = Router();
 
-const CAMPOS_ORDEN = ['id_clase', 'discipline_id', 'nombre', 'duracion_minutos', 'active'];
+const CAMPOS_ORDEN = ['id_clase', 'discipline_id', 'nombre', 'duracion_minutos', 'dia', 'hora', 'active'];
 
 const enteroValido = (valor, defecto, minimo, maximo) => {
   const numero = Number(valor);
@@ -23,6 +23,8 @@ const payloadValido = (body = {}) => ({
   ...(body.nombre !== undefined && { nombre: String(body.nombre).trim() }),
   ...(body.descripcion !== undefined && { descripcion: String(body.descripcion).trim() }),
   ...(body.duracion_minutos !== undefined && { duracion_minutos: Number(body.duracion_minutos) }),
+  ...(body.dia !== undefined && { dia: String(body.dia).trim() }),
+  ...(body.hora !== undefined && { hora: String(body.hora).trim() }),
   ...(body.active !== undefined && { active: Boolean(body.active) }),
 });
 

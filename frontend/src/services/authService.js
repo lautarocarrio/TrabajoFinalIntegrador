@@ -113,9 +113,38 @@ const mockRecoverPassword = async ({ email }) => {
   );
 };
 
+const mockListUsers = async () => {
+  await wait(250);
+  return mockResult(true, 200, 'Usuarios obtenidos', mockAccounts.map(toPublicUser));
+};
+
+const mockUpdateRole = async (id, role) => {
+  await wait(250);
+  const idx = mockAccounts.findIndex((u) => Number(u.id) === Number(id));
+  if (idx === -1) return mockResult(false, 404, 'Usuario no encontrado');
+  const allowed = ['admin', 'user'];
+  if (!allowed.includes(role)) {
+    return mockResult(false, 400, 'Rol inválido', null, [`El rol debe ser uno de: ${allowed.join(', ')}`]);
+  }
+  mockAccounts = mockAccounts.map((u, i) => (i === idx ? { ...u, role } : u));
+  return mockResult(true, 200, 'Rol actualizado', toPublicUser(mockAccounts[idx]));
+};
+
 export const authService = {
   login: (payload) => (USE_MOCKS ? mockLogin(payload) : request('/auth/login', payload)),
   register: (payload) => (USE_MOCKS ? mockRegister(payload) : request('/auth/register', payload)),
   recoverPassword: (payload) =>
     USE_MOCKS ? mockRecoverPassword(payload) : request('/auth/forgot-password', payload),
+  listUsers: () =>
+    USE_MOCKS
+      ? mockListUsers()
+      : fetch(`${API_URL}/auth/users`).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json() })),
+  updateRole: (id, role) =>
+    USE_MOCKS
+      ? mockUpdateRole(id, role)
+      : fetch(`${API_URL}/auth/users/${id}/role`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role }),
+        }).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json() })),
 };

@@ -24,3 +24,11 @@ export const clearSession = () => {
 };
 
 export const getCurrentUserId = () => getSession()?.user?.id ?? null;
+
+export const getCurrentRole = () => {
+  const user = getSession()?.user;
+  return String(user?.role ?? user?.rol ?? '').toLowerCase();
+};
+
+export const isAdmin = () => getCurrentRole() === 'admin';
+export const isSocio = () => ['user', 'socio'].includes(getCurrentRole());

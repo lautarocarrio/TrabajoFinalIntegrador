@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { mockUsers, toPublicUser } from '../../mocks/users.mock.js';
-import { created, fail, ok } from '../../utils/http.js';
+import { created, fail, notFound, ok } from '../../utils/http.js';
 
 const router = Router();
 
@@ -75,6 +75,21 @@ router.post('/forgot-password', (req, res) => {
     { email: normalizeEmail(email) },
     'Si el correo existe en el sistema, se envió un enlace de recuperación.',
   );
+});
+
+router.get('/users', (_req, res) => ok(res, mockUsers.map(toPublicUser), 'Usuarios obtenidos'));
+
+router.put('/users/:id/role', (req, res) => {
+  const id = Number(req.params.id);
+  const role = String(req.body?.role ?? '').trim().toLowerCase();
+  const allowed = ['admin', 'user'];
+  if (!allowed.includes(role)) {
+    return fail(res, 'Rol inválido', 400, [`El rol debe ser uno de: ${allowed.join(', ')}`]);
+  }
+  const user = mockUsers.find((candidate) => candidate.id === id);
+  if (!user) return notFound(res, 'Usuario no encontrado');
+  user.role = role;
+  return ok(res, toPublicUser(user), 'Rol actualizado');
 });
 
 export default router;

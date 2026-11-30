@@ -1,43 +1,130 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import Message from '../components/Message.jsx';
+import { authService } from '../services/authService.js';
+import { getCurrentUserId, isAdmin } from '../services/session.js';
 
-const API_URL = 'http://localhost:3000/api/v1/roles'; 
+const ROLES = [
+  { value: 'admin', label: 'Administrador' },
+  { value: 'user', label: 'Socio' },
+];
 
 export default function RolesPage() {
-    const [roles, setRoles] = useState([]);
-    const [reporte, setReporte] = useState(null);
+  const admin = isAdmin();
+  const myId = getCurrentUserId();
+  const [usuarios, setUsuarios] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState(null);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
 
-    useEffect(() => {
-        axios.get(API_URL).then(res => setRoles(res.data.data));
-    }, []);
+  const cargar = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await authService.listUsers();
+      if (!res.ok) throw new Error(res.body?.message || 'No se pudieron cargar los usuarios.');
+      setUsuarios(res.body.data || []);
+    } catch (e) {
+      setError({ message: e.message || 'No se pudieron cargar los usuarios.' });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const generarReporte = async () => {
-        const res = await axios.get(`${API_URL}/reportes/general`);
-        setReporte(res.data.data);
-    };
+  useEffect(() => {
+    if (!admin) return;
+    Promise.resolve().then(cargar);
+  }, [admin]);
 
-    return (
-        <div style={{ padding: '20px' }}>
-            <h1>Roles</h1>
-            <button onClick={generarReporte}>Ver Reporte</button>
-            
-            <table border="1" style={{ marginTop: '20px', width: '100%' }}>
-                <thead>
-                    <tr><th>ID</th><th>Nombre</th><th>Descripción</th></tr>
-                </thead>
-                <tbody>
-                    {roles.map(r => (
-                        <tr key={r.id}><td>{r.id}</td><td>{r.nombre}</td><td>{r.descripcion}</td></tr>
-                    ))}
-                </tbody>
-            </table>
+  const handleRoleChange = async (id, role) => {
+    setSavingId(id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await authService.updateRole(id, role);
+      if (!res.ok) {
+        setError(res.body);
+        return;
+      }
+      setUsuarios((prev) => prev.map((u) => (Number(u.id) === Number(id) ? { ...u, role } : u)));
+      setSuccess({ message: 'Rol actualizado correctamente.' });
+    } catch {
+      setError({ message: 'No se pudo actualizar el rol.' });
+    } finally {
+      setSavingId(null);
+    }
+  };
 
-            {reporte && (
-                <div style={{ marginTop: '20px', border: '2px solid green', padding: '10px' }}>
-                    <h3>Reporte Generado</h3>
-                    <ul>{reporte.map(rep => <li key={rep.id_reporte}>{rep.tipo}: {rep.detalle}</li>)}</ul>
-                </div>
-            )}
+  if (!admin) return <Navigate to="/menu" replace />;
+
+  return (
+    <section className="list-page">
+      <header className="list-header">
+        <div>
+          <h2 className="form-title">Roles</h2>
+          <p className="form-subtitle">Administrá los roles de los usuarios del sistema.</p>
         </div>
-    );
-};
+        <div className="header-actions">
+          <Link className="button button--small button--outline" to="/menu">
+            Volver al menú
+          </Link>
+        </div>
+      </header>
+
+      <Message type="error" payload={error} />
+      <Message type="success" payload={success} />
+
+      {loading ? (
+        <p className="loading">Cargando usuarios…</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.map((u) => (
+                <tr key={u.id}>
+                  <td>{u.id}</td>
+                  <td>{u.name}</td>
+                  <td>{u.email}</td>
+                  <td>
+                    <select
+                      className="form-input form-input--compact"
+                      value={u.role}
+                      disabled={savingId === u.id || Number(u.id) === Number(myId)}
+                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                      aria-label={`Rol de ${u.name}`}
+                    >
+                      {ROLES.map((r) => (
+                        <option key={r.value} value={r.value}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                    {Number(u.id) === Number(myId) && (
+                      <span className="field-hint">Tu usuario</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {usuarios.length === 0 && (
+                <tr>
+                  <td colSpan="4" className="table-empty">
+                    No hay usuarios registrados.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

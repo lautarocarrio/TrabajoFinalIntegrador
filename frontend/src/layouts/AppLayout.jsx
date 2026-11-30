@@ -14,9 +14,9 @@ export default function AppLayout() {
 
         <Link className="app-header__brand" to="/menu">
           <span className="auth-logo" aria-hidden="true">
-            TF
+            BG
           </span>
-          <span>Trabajo Final Integrador</span>
+          <span>Bahia Gym</span>
         </Link>
 
         <div className="header-actions">

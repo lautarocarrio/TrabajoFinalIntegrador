@@ -1,55 +1,81 @@
-import express from 'express';
-const router = express.Router();
+import { Router } from 'express';
+import { created, fail, notFound, ok } from '../../utils/http.js';
 
-const usuariosMock = [
-    { id: 1, nombre: "Jeremías", apellido: "Atala", email: "jeremias@gmail.com", rol: "Administrador", activo: true },
-    { id: 2, nombre: "Ana Paula", apellido: "Schechtel", email: "ana@gmail.com", rol: "Profesor", activo: true },
-    { id: 3, nombre: "Lautaro", apellido: "Carrio", email: "lauti@gmail.com", rol: "Usuario", activo: false }
+const router = Router();
+
+let usuarios = [
+  { id: 1, nombre: 'Jeremías', apellido: 'Atala', email: 'jeremias@gmail.com', rol: 'Administrador', activo: true },
+  { id: 2, nombre: 'Ana Paula', apellido: 'Schechtel', email: 'ana@gmail.com', rol: 'Profesor', activo: true },
+  { id: 3, nombre: 'Lautaro', apellido: 'Carrio', email: 'lauti@gmail.com', rol: 'Usuario', activo: false },
 ];
+let nextId = 4;
 
-// Listado con paginado y búsqueda
+const toInt = (v, d, min, max) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : d;
+};
+
 router.get('/', (req, res) => {
-    const { page = 1, limit = 10, search = '' } = req.query;
-    let filtered = usuariosMock.filter(u => u.nombre.toLowerCase().includes(search.toLowerCase()));
-    const startIndex = (page - 1) * limit;
-    const results = filtered.slice(startIndex, startIndex + parseInt(limit));
-    
-    res.status(200).json({ 
-        msg: "ok", 
-        code: 200, 
-        data: results, 
-        meta: { total: filtered.length, page, limit } 
-    });
+  const page = toInt(req.query.page, 1, 1, 100000);
+  const limit = toInt(req.query.limit, 10, 1, 100);
+  const search = String(req.query.search ?? '').toLowerCase().trim();
+  let items = usuarios.filter(
+    (u) =>
+      !search ||
+      u.nombre.toLowerCase().includes(search) ||
+      u.apellido.toLowerCase().includes(search) ||
+      u.email.toLowerCase().includes(search),
+  );
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const pagina = Math.min(page, totalPages);
+  const start = (pagina - 1) * limit;
+  return ok(res, { items: items.slice(start, start + limit), page: pagina, limit, total, totalPages }, 'Listado de usuarios');
 });
 
-// Visualización por ID
 router.get('/:id', (req, res) => {
-    const user = usuariosMock.find(u => u.id === parseInt(req.params.id));
-    if (!user) return res.status(404).json({ msg: "Usuario no encontrado", code: 404 });
-    res.status(200).json({ msg: "ok", code: 200, data: user });
+  const user = usuarios.find((u) => u.id === Number(req.params.id));
+  if (!user) return notFound(res, 'Usuario no encontrado');
+  return ok(res, user, 'Usuario encontrado');
 });
 
-// POST (Alta)
 router.post('/', (req, res) => {
-    const nuevoUser = { id: usuariosMock.length + 1, ...req.body };
-    usuariosMock.push(nuevoUser);
-    res.status(201).json({ msg: "Usuario creado", code: 201, data: nuevoUser });
+  const { nombre, apellido, email, rol, activo } = req.body ?? {};
+  if (!nombre || !email) return fail(res, 'Datos inválidos', 400, ['nombre y email son obligatorios.']);
+  const user = {
+    id: nextId++,
+    nombre: String(nombre).trim(),
+    apellido: String(apellido ?? '').trim(),
+    email: String(email).trim().toLowerCase(),
+    rol: String(rol ?? 'Usuario').trim(),
+    activo: activo !== undefined ? Boolean(activo) : true,
+  };
+  usuarios.push(user);
+  return created(res, user, 'Usuario creado');
 });
 
-// PUT (Modificación)
 router.put('/:id', (req, res) => {
-    const index = usuariosMock.findIndex(u => u.id === parseInt(req.params.id));
-    if (index === -1) return res.status(404).json({ msg: "Usuario no encontrado", code: 404 });
-    usuariosMock[index] = { ...usuariosMock[index], ...req.body };
-    res.status(200).json({ msg: "Usuario actualizado", code: 200, data: usuariosMock[index] });
+  const idx = usuarios.findIndex((u) => u.id === Number(req.params.id));
+  if (idx === -1) return notFound(res, 'Usuario no encontrado');
+  const actual = usuarios[idx];
+  const body = req.body ?? {};
+  const updated = {
+    ...actual,
+    ...(body.nombre !== undefined && { nombre: String(body.nombre).trim() }),
+    ...(body.apellido !== undefined && { apellido: String(body.apellido).trim() }),
+    ...(body.email !== undefined && { email: String(body.email).trim().toLowerCase() }),
+    ...(body.rol !== undefined && { rol: String(body.rol).trim() }),
+    ...(body.activo !== undefined && { activo: Boolean(body.activo) }),
+  };
+  usuarios[idx] = updated;
+  return ok(res, updated, 'Usuario actualizado');
 });
 
-// DELETE (Baja)
 router.delete('/:id', (req, res) => {
-    const index = usuariosMock.findIndex(u => u.id === parseInt(req.params.id));
-    if (index === -1) return res.status(404).json({ msg: "Usuario no encontrado", code: 404 });
-    usuariosMock.splice(index, 1);
-    res.status(200).json({ msg: "Usuario eliminado", code: 200 });
+  const id = Number(req.params.id);
+  if (!usuarios.some((u) => u.id === id)) return notFound(res, 'Usuario no encontrado');
+  usuarios = usuarios.filter((u) => u.id !== id);
+  return ok(res, { id }, 'Usuario eliminado');
 });
 
 export default router;

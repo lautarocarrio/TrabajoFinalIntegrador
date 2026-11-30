@@ -5,6 +5,8 @@ import authRoutes from './modules/auth/auth.routes.js';
 import clasesRoutes from './modules/clases/clases.routes.js';
 import reservasRoutes from './modules/reservas/reservas.routes.js';
 import membresiasRoutes from './modules/membresias/membresias.routes.js';
+import usuariosRoutes from './modules/usuarios/usuarios.routes.js';
+import rolesRoutes from './modules/roles/roles.routes.js';
 import { fail, notFound, ok } from './utils/http.js';
 
 const app = express();
@@ -17,6 +19,8 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/clases', clasesRoutes);
 app.use('/api/v1/reservas', reservasRoutes);
 app.use('/api/v1/membresias', membresiasRoutes);
+app.use('/api/v1/usuarios', usuariosRoutes);
+app.use('/api/v1/roles', rolesRoutes);
 
 app.use((_req, res) => notFound(res, 'Ruta no encontrada'));
 
