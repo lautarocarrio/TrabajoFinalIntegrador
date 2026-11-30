@@ -1,0 +1,71 @@
+export const disciplinasMock = [
+  { id_disciplina: 1, nombre: 'Cross Training' },
+  { id_disciplina: 2, nombre: 'Pilates' },
+  { id_disciplina: 3, nombre: 'Funcional' },
+  { id_disciplina: 4, nombre: 'Spinning' },
+];
+
+export const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+export const clasesIniciales = [
+  {
+    id_clase: 1,
+    discipline_id: 1,
+    nombre: 'Cross Training Inicial',
+    descripcion: 'Clase de alta intensidad para principiantes.',
+    duracion_minutos: 60,
+    dia: 'Lunes',
+    hora: '08:00',
+    active: true,
+  },
+  {
+    id_clase: 2,
+    discipline_id: 2,
+    nombre: 'Pilates Reformer',
+    descripcion: 'Trabajo de postura y flexibilidad en aparatos.',
+    duracion_minutos: 50,
+    dia: 'Martes',
+    hora: '09:00',
+    active: true,
+  },
+  {
+    id_clase: 3,
+    discipline_id: 3,
+    nombre: 'Functional Training',
+    descripcion: 'Entrenamiento funcional enfocado en movimiento global.',
+    duracion_minutos: 45,
+    dia: 'Miércoles',
+    hora: '18:00',
+    active: true,
+  },
+  {
+    id_clase: 4,
+    discipline_id: 4,
+    nombre: 'Indoor Cycling (Spinning)',
+    descripcion: 'Entrenamiento aeróbico sobre bicicleta fija.',
+    duracion_minutos: 45,
+    dia: 'Jueves',
+    hora: '19:00',
+    active: false,
+  },
+  {
+    id_clase: 5,
+    discipline_id: 1,
+    nombre: 'Cross Training Avanzado',
+    descripcion: 'Alta intensidad para alumnos con experiencia.',
+    duracion_minutos: 60,
+    dia: 'Viernes',
+    hora: '07:30',
+    active: true,
+  },
+  {
+    id_clase: 6,
+    discipline_id: 3,
+    nombre: 'Funcional Express',
+    descripcion: 'Rutina corta de cuerpo completo.',
+    duracion_minutos: 30,
+    dia: 'Sábado',
+    hora: '10:00',
+    active: true,
+  },
+];
