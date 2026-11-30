@@ -1,7 +1,7 @@
 import { estadosReservaMock, reservasIniciales, usuariosMock } from '../mocks/reservas.mock.js';
 import { clasesIniciales } from '../mocks/clases.mock.js';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+const API_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
